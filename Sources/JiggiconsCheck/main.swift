@@ -12,11 +12,11 @@ func expect(_ condition: @autoclosure () -> Bool, _ message: String) {
     if !condition() { failures += 1; print("✗", message) }
 }
 
-// Every bundled icon decodes, has all four styles, a motion for each, and its sounds.
+// Every bundled icon decodes, has all five styles, a motion for each, and its sounds.
 expect(Jiggicons.all.count == 80, "80 free icons are bundled (found \(Jiggicons.all.count))")
 for entry in Jiggicons.all {
     guard let icon = Jiggicons.icon(named: entry.id) else { expect(false, "\(entry.id) loads"); continue }
-    expect(icon.availableVariants == JiggiconVariant.allCases, "\(entry.id) has four styles")
+    expect(icon.availableVariants == JiggiconVariant.allCases, "\(entry.id) has five styles")
     for variant in JiggiconVariant.allCases {
         guard let drawing = icon.drawing(for: variant) else { continue }
         expect(icon.motion[drawing.motion] != nil, "\(entry.id) \(variant) has motion")
@@ -40,6 +40,44 @@ for entry in Jiggicons.all {
 }
 expect(Jiggicons.icon(named: "shopping-bag") == nil, "paid icons are not bundled")
 
+// Tonal: two solid shapes in the icon's colour, a light tint behind and full
+// strength in front, no strokes; it moves like solid. (Its sound is solid's,
+// placed by its own shapes, so a few icons have a tonal cue of their own.)
+func paths(_ nodes: [Node]) -> [PathNode] {
+    nodes.flatMap { node -> [PathNode] in
+        switch node {
+        case .group(let group): return paths(group.children)
+        case .path(let path): return [path]
+        }
+    }
+}
+for entry in Jiggicons.all {
+    guard let icon = Jiggicons.icon(named: entry.id), let tonal = icon.variants["tonal"],
+          let solid = icon.variants["solid"] else { expect(false, "\(entry.id) has tonal and solid"); continue }
+    let shapes = paths(tonal.nodes)
+    expect(!shapes.isEmpty && shapes.allSatisfy { $0.stroke == nil }, "\(entry.id) tonal has no strokes")
+    expect(shapes.allSatisfy { $0.fill == .current }, "\(entry.id) tonal is drawn in the icon's colour")
+    expect(shapes.contains { $0.fillOpacity == 1 }, "\(entry.id) tonal has a full-strength shape")
+    expect(shapes.allSatisfy { $0.fillOpacity == 1 || ($0.fillOpacity > 0.2 && $0.fillOpacity < 0.6) },
+           "\(entry.id) tonal's light part is a tint")
+    expect(tonal.motion == solid.motion, "\(entry.id) tonal moves like solid")
+}
+// The bell's tonal has a tinted clapper and crown behind its full-strength body.
+if let bell = Jiggicons.icon(named: "bell"), let tonal = bell.variants["tonal"] {
+    let shapes = paths(tonal.nodes)
+    expect(shapes.filter { $0.fillOpacity < 1 }.count == 2 && shapes.filter { $0.fillOpacity == 1 }.count == 1,
+           "the bell's tonal is two tinted shapes and one full-strength body")
+}
+// An icon without tonal (added with an older CLI) draws solid for it.
+let older = #"{"id":"x","name":"X","category":"c","ms":100,"fps":60,"motion":{"outline":[{}],"solid":[{}]},"variants":{"#
+    + #""outline":{"nodes":[{"d":"M0 0L1 1","stroke":"c","sw":1.5}],"gradients":[],"masks":[],"motion":"outline","sound":"x-1"},"#
+    + #""solid":{"nodes":[{"d":"M0 0L1 0L1 1Z","fill":"c"}],"gradients":[],"masks":[],"motion":"solid","sound":"x-2"}}}"#
+if let icon = try? JSONDecoder().decode(JiggiconData.self, from: Data(older.utf8)) {
+    expect(icon.availableVariants == [.outline, .solid], "an older icon lists only the styles it has")
+    expect(icon.soundKey(for: .tonal) == "x-2", "tonal falls back to solid, not outline")
+    expect(icon.soundKey(for: .glass) == "x-1", "other missing styles fall back to the first one")
+} else { expect(false, "an icon without tonal decodes") }
+
 // Icons added with `npx jiggicons add <icon> --format swift`: point
 // JIGGICONS_ADDED at the folder the CLI wrote and name the icon in
 // JIGGICONS_ADDED_ICON to check that it is found, drawn and heard.
@@ -48,7 +86,7 @@ if let folder = ProcessInfo.processInfo.environment["JIGGICONS_ADDED"],
     expect(Jiggicons.icon(named: name) == nil, "\(name) is not found before its folder is registered")
     Jiggicons.register(folder: URL(fileURLWithPath: folder))
     if let icon = Jiggicons.icon(named: name) {
-        expect(icon.availableVariants == JiggiconVariant.allCases, "added \(name) has four styles")
+        expect(icon.availableVariants == JiggiconVariant.allCases, "added \(name) has five styles")
         for variant in JiggiconVariant.allCases {
             guard let drawing = icon.drawing(for: variant) else { continue }
             expect(icon.motion[drawing.motion] != nil, "added \(name) \(variant) has motion")
@@ -78,7 +116,7 @@ if let bell = Jiggicons.icon(named: "bell"), let layers = bell.motion["outline"]
 
 // Every bundled cue decodes, with the length its motion implies.
 let sounds = Bundle.module.urls(forResourcesWithExtension: "m4a", subdirectory: "sounds") ?? []
-expect(sounds.count == 220, "220 cues are bundled (found \(sounds.count))")
+expect(sounds.count == 228, "228 cues are bundled (found \(sounds.count))")
 for url in sounds {
     let player = try? AVAudioPlayer(contentsOf: url)
     expect((player?.duration ?? 0) > 0.1 && (player?.duration ?? 9) < 2.5, "\(url.lastPathComponent) decodes (\(player?.duration ?? 0) s)")

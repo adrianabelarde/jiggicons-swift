@@ -8,6 +8,7 @@ struct ReadmeSnippets: View {
     var body: some View {
         VStack {
             JiggIcon("bell", variant: .solid, size: 28, sound: true, label: "Notifications")
+            JiggIcon("bell", variant: .tonal, size: 28, color: .indigo)
             Button { saved += 1 } label: {
                 Label { Text("Save") } icon: { JiggIcon("saved", variant: .duotone, trigger: .none, playWhen: saved) }
             }

@@ -8,7 +8,7 @@ In Xcode choose File → Add Package Dependencies and enter `https://github.com/
 or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/adrianabelarde/jiggicons-swift", from: "0.2.0")
+.package(url: "https://github.com/adrianabelarde/jiggicons-swift", from: "0.3.0")
 ```
 
 Then:
@@ -20,9 +20,15 @@ JiggIcon("bell", variant: .solid, size: 28, sound: true, label: "Notifications")
 ```
 
 Tap it and it plays. Parameters: `variant` (`.outline`, `.solid`, `.duotone`,
-`.glass`), `size`, `color` (default: the view's `.foregroundStyle`), `sound`, `volume`, `trigger`
+`.glass`, `.tonal`), `size`, `color` (default: the view's `.foregroundStyle`), `sound`, `volume`, `trigger`
 (`.tap`, `.appear`, `.none`), `label` (accessible name) and `playWhen` (plays whenever the value changes).
 Motion follows Reduce Motion. Requires iOS 15 or macOS 12.
+
+Tonal is two solid shapes in one colour, a light tint behind and full strength in front:
+
+```swift
+JiggIcon("bell", variant: .tonal, size: 28, color: .indigo)
+```
 
 To play it from a button or your own code, change `playWhen`:
 
@@ -37,7 +43,7 @@ Button { saved += 1 } label: {
 ## Sound
 
 The sounds are made by the same synthesis as on the web, already placed between the two speakers along
-the path the icon moves, and ship as small .m4a files (about 1.4 MB for all 80 icons). They play through
+the path the icon moves, and ship as small .m4a files (about 1.5 MB for all 80 icons). They play through
 `AVAudioPlayer` in the ambient category, so they mix with the user's music and stay quiet when the phone
 is set to silent. Your app's own audio session is left alone if it already set one.
 

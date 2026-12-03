@@ -15,7 +15,8 @@ public enum JiggiconTrigger: Sendable {
 ///     JiggIcon("bell", variant: .solid, size: 32, sound: true)
 ///
 /// The colour follows `.foregroundStyle` unless you pass `color`. Glass keeps
-/// its own frosted greys.
+/// its own frosted greys; tonal draws a light tint of the colour behind it at
+/// full strength.
 public struct JiggIcon: View {
     let icon: JiggiconData?
     let variant: JiggiconVariant

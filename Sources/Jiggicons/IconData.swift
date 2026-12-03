@@ -7,6 +7,12 @@ import Foundation
 
 public enum JiggiconVariant: String, CaseIterable, Sendable {
     case outline, solid, duotone, glass
+    /// Two solid shapes in the icon's colour: a light tint behind, full strength in front. No strokes.
+    case tonal
+
+    /// The style to draw when an icon has no drawing in this one: tonal falls
+    /// back to solid (icons added with an older CLI have no tonal).
+    var fallback: JiggiconVariant? { self == .tonal ? .solid : nil }
 }
 
 public struct JiggiconData: Decodable, Sendable {
@@ -24,7 +30,8 @@ public struct JiggiconData: Decodable, Sendable {
     }
 
     func drawing(for variant: JiggiconVariant) -> Drawing? {
-        variants[variant.rawValue] ?? availableVariants.first.flatMap { variants[$0.rawValue] }
+        variants[variant.rawValue] ?? variant.fallback.flatMap { variants[$0.rawValue] }
+            ?? availableVariants.first.flatMap { variants[$0.rawValue] }
     }
 
     func soundKey(for variant: JiggiconVariant) -> String? {

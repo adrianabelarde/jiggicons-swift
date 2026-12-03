@@ -16,7 +16,7 @@ struct DemoView: View {
                     ForEach(JiggiconVariant.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 320)
+                .frame(width: 400)
                 Toggle("Sound", isOn: $sound)
             }
             ScrollView {
@@ -50,9 +50,10 @@ func render(to folder: URL) throws {
         ("bell", .outline, nil), ("bell", .outline, 0.12), ("bell", .outline, 0.3), ("bell", .duotone, nil),
         ("heart", .glass, nil), ("heart", .glass, 0.15), ("windmill", .glass, nil), ("camera", .glass, nil),
         ("rocket", .solid, nil), ("rocket", .solid, 0.3), ("camera", .duotone, nil), ("gift", .solid, 0.2),
+        ("bell", .tonal, nil), ("bell", .tonal, 0.12), ("camera", .tonal, nil), ("gift", .tonal, 0.2),
     ]
     let sheet = VStack(spacing: 0) {
-        ForEach(0..<3) { row in
+        ForEach(0..<4) { row in
             HStack(spacing: 0) {
                 ForEach(0..<4) { column in
                     let (name, variant, time) = shots[row * 4 + column]
@@ -72,7 +73,7 @@ func render(to folder: URL) throws {
     print("wrote", file.path)
 }
 
-// Icons the CLI added (`npx jiggicons add <icon> --format swift`), in all four
+// Icons the CLI added (`npx jiggicons add <icon> --format swift`), in all five
 // styles at rest and mid-motion:
 //   swift run JiggiconsDemo --render <folder> --added <the CLI's folder> --icons search,shopping-bag
 @available(macOS 13, *)
